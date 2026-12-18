@@ -1,0 +1,219 @@
+name: Deploy grafana-node-exporter
+
+on:
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - 'helm-chart/**'
+  #     - 'ansible/**'
+  #     - 'hosts.yaml'
+  #     - '.gitea/workflows/deploy.yaml'
+  workflow_dispatch:
+    inputs:
+      release_name:
+        Description: 'Select release names for or Clients'
+        type: choice
+        default: '-- select --'
+        options:
+          - '-- select --'
+          - grafana-stork-monitoring
+
+      deployment_mode:
+        description: 'Select deployment mode'
+        type: choice
+        required: true
+        default: '-- select --'
+        options:
+          - '-- select --'
+          - both
+          - only_client
+          - only_helm
+
+env:
+  RELEASE_NAME: ${{ inputs.release_name }}
+  NAMESPACE: grafana-monitoring
+  HELM_CHART_PATH: "./helm-chart"
+  HOSTS_FILE: "hosts.yaml"
+  PLAYBOOK_FILE: "playbook.yml"
+  DEPLOYMENT_MODE: ${{ inputs.deployment_mode }}
+
+jobs:
+  # ----------------------------------------------------------------
+  # Job 0: yaml, helm and action linting
+  # ----------------------------------------------------------------
+  yaml-linting:
+    if: ${{ inputs.release_name != '-- select --' && inputs.deployment_mode != '-- select --' }}
+    uses: admin/reusable-linting/.gitea/workflows/lint.yaml@main
+    with:
+      HELM_CHART_PATH: "./helm-chart"
+
+  # ----------------------------------------------------------------
+  # Job 1:Install node exporter to the ubuntu clients
+  # ----------------------------------------------------------------
+  install-node-exporter:
+    needs: yaml-linting
+    if: ${{ inputs.deployment_mode == 'both' || inputs.deployment_mode == 'only_client' }}
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # - name: Install ansible
+      #   run: |
+      #     apt-get update -qq && apt-get install -y ansible openssh-client
+
+      - name: login to OpenBao - fetch kubeconfig - ansible SSH - SNMP credentials - creat namespace existingSecretName secrets
+
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+          VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
+
+        run: |
+          set -euo pipefail
+
+          : "${VAULT_ADDR:?VAULT_ADDR is required}"
+          : "${VAULT_ROLE_ID:?VAULT_ROLE_ID is required}"
+          : "${VAULT_SECRET_ID:?VAULT_SECRET_ID is required}"
+
+          # Login to OpenBao and fetch token
+          VAULT_TOKEN=$(curl -fsSk -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
+            -H "Content-Type: application/json" \
+            -d "{\"role_id\":\"${VAULT_ROLE_ID}\",\"secret_id\":\"${VAULT_SECRET_ID}\"}" \
+            | jq -er '.auth.client_token')
+
+          echo "::add-mask::$VAULT_TOKEN"
+
+          # fetch kubeconfig
+          mkdir -p ~/.kube
+          curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/homelab/data/microk8s" \
+            | jq -r '.data.data.kubeconfig' > ~/.kube/config
+          chmod 600 ~/.kube/config
+          [ -s ~/.kube/config ] || { echo "empty kubeconfig"; exit 1; }
+
+          # Fetch Ansible SSH private key
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/homelab/data/ansible" \
+            | jq -er '.data.data.ssh_private_key' > ~/.ssh/ansible_key
+
+          chmod 600 ~/.ssh/ansible_key
+
+          [ -s ~/.ssh/ansible_key ] || {
+            echo "ERROR: empty ssh_private_key"
+            exit 1
+          }
+
+          echo "Ansible SSH private key fetched successfully"
+
+      - name: Configure Ubuntu hosts with Ansible
+        run: |
+          export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/ansible_key"
+
+          cd ansible
+          ansible-playbook playbook.yml   # <---- ansible uses ansible and SNMP credentials fetched from above
+
+      - name: Cleanup kubeconfig
+        if: always()
+        run: |
+          rm -f ~/.kube/config
+          rm -f ~/.ssh/ansible_key
+
+  deploy-helm:
+    name: deploy helm
+
+    needs:
+      - yaml-linting
+      - install-node-exporter
+
+    if: >-
+      ${{
+        always() &&
+        needs.yaml-linting.result == 'success' &&
+        (
+          inputs.deployment_mode == 'only_helm' ||
+          (
+            inputs.deployment_mode == 'both' &&
+            needs.install-node-exporter.result == 'success'
+          )
+        )
+      }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: repo checkout
+        uses: actions/checkout@v4
+
+      # - name: install helm
+      #   uses: azure/setup-helm@v4
+      #   with:
+      #     version: 'v3.16.4'
+
+      # - name: install kubectl
+      #   uses: azure/setup-kubectl@v4
+
+
+      - name: login to OpenBao - fetch kubeconfig
+
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+          VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
+
+        run: |
+          set -euo pipefail
+
+          : "${VAULT_ADDR:?VAULT_ADDR is required}"
+          : "${VAULT_ROLE_ID:?VAULT_ROLE_ID is required}"
+          : "${VAULT_SECRET_ID:?VAULT_SECRET_ID is required}"
+
+          # login to openbao and fetch vault token
+            VAULT_TOKEN=$(curl -fsSk -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
+              -H "Content-Type: application/json" \
+              -d "{\"role_id\":\"${VAULT_ROLE_ID}\",\"secret_id\":\"${VAULT_SECRET_ID}\"}" \
+              | jq -r '.auth.client_token // empty')
+          [ -n "$VAULT_TOKEN" ] || { echo "OpenBao login failed"; exit 1; }
+          echo "::add-mask::$VAULT_TOKEN"
+
+          # fetch kubeconfig
+          mkdir -p ~/.kube
+          curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/homelab/data/microk8s" \
+            | jq -r '.data.data.kubeconfig' > ~/.kube/config
+          chmod 600 ~/.kube/config
+          [ -s ~/.kube/config ] || { echo "empty kubeconfig"; exit 1; }
+
+
+      - name: Verify cluster access
+        run: kubectl cluster-info
+
+      - name: Helm deploy
+        run: |
+          helm upgrade --install "$RELEASE_NAME" "$HELM_CHART_PATH" \
+            --namespace "$NAMESPACE" \
+            -f "$HOSTS_FILE" \
+            --wait --timeout 3m
+
+      - name: Verify Helm release
+        run: |
+          set -euo pipefail
+
+          STATUS=$(helm status "$RELEASE_NAME" -n "$NAMESPACE" -o json | jq -r '.info.status')
+
+          if [ "$STATUS" = "deployed" ]; then
+            echo "Helm release $RELEASE_NAME is deployed successfully"
+          else
+            echo "ERROR: Helm release status is $STATUS"
+            exit 1
+          fi
+
+      - name: Cleanup kubeconfig
+        if: always()
+        run: |
+          rm -f ~/.kube/config

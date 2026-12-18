@@ -1,0 +1,6 @@
+---
+all:
+  children:
+    dhcp_servers:
+      hosts:
+        kea01:
