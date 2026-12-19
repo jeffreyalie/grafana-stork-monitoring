@@ -42,7 +42,7 @@ jobs:
   # Job 0: yaml, helm and action linting
   # ----------------------------------------------------------------
   yaml-linting:
-    if: ${{ inputs.release_name != '-- select --' && inputs.deployment_mode != '-- select --' }}
+    if: ${{ inputs.release_name != '-- select --' || inputs.deployment_mode != '-- select --' }}
     uses: admin/reusable-linting/.gitea/workflows/lint.yaml@main
     with:
       HELM_CHART_PATH: "./helm-chart"
