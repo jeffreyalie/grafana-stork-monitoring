@@ -9,7 +9,7 @@ on:
         type: string
 
 env:
-  RELEASE_NAME: grafana-node-exporter-ubuntu
+  RELEASE_NAME: grafana-stork-monitoring
   NAMESPACE: grafana-monitoring
 
 jobs:
