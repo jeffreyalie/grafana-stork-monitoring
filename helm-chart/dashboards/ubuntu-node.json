@@ -3,7 +3,8 @@
   "title": "Stork clients (node_exporter)",
   "tags": [
     "node_exporter",
-    "ubuntu"
+    "ubuntu",
+    "Stork clients"
   ],
   "schemaVersion": 39,
   "version": 1,
