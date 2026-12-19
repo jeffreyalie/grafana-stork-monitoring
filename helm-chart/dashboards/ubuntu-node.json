@@ -1,5 +1,5 @@
 {
-  "uid": "ubuntu-node",
+  "uid": "ubuntu-stork-nodes",
   "title": "Stork clients (node_exporter)",
   "tags": [
     "node_exporter",
