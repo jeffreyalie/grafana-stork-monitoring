@@ -118,7 +118,7 @@ jobs:
           echo "Ansible SSH private key fetched successfully"
 
       - name: Configure Ubuntu hosts with Ansible
-        WORKING_DIR: "ansible"
+        working-directory: "ansible"
         run: |
           export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/ansible_key"
 
