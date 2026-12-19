@@ -7,6 +7,6 @@ metadata:
   labels:
     grafana_dashboard: "1"
 data:
-  ubuntu-node.json: |-
-{{ .Files.Get "dashboards/ubuntu-node.json" | indent 4 }}
+  ubuntu-stork-nodes.json: |-
+{{ .Files.Get "dashboards/ubuntu-stork-nodes.json" | indent 4 }}
 {{- end }}

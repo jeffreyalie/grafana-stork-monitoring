@@ -10,7 +10,7 @@ scrape:
 prometheusRelease: kube-prometheus-stack
 
 # Label matchers for the filesystems shown/alerted on. Excludes tmpfs, /run, /snap.
-# Keep in sync with the dashboard queries (helm-chart/dashboards/ubuntu-node.json).
+# Keep in sync with the dashboard queries (helm-chart/dashboards/ubuntu-stork-nodes.json).
 storage:
   filter: 'fstype!~"tmpfs|ramfs|fuse.*",mountpoint!~"/run.*|/snap.*"'
 
