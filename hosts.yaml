@@ -9,4 +9,4 @@ targets:
     gpu: false               # true = install the NVIDIA nvidia-smi textfile timer
   - name: dns01
     address: 10.206.213.250
-    gpu: true
+    gpu: false
