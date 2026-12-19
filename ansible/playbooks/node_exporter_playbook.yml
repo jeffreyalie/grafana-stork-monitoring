@@ -7,6 +7,7 @@
   gather_facts: false
   vars_files:
     - "{{ playbook_dir }}/../../hosts.yaml"
+    - "{{ playbook_dir }}/../inventory/group_vars/node_targets/main.yml"
   tasks:
     - name: Add targets
       ansible.builtin.add_host:
