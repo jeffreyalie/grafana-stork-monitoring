@@ -6,7 +6,7 @@
   connection: local
   gather_facts: false
   vars_files:
-    - ../../hosts.yaml
+    - "{{ playbook_dir }}/../../hosts.yaml"
   tasks:
     - name: Add targets
       ansible.builtin.add_host:
