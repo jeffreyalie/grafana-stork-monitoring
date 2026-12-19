@@ -34,7 +34,7 @@ env:
   NAMESPACE: grafana-monitoring
   HELM_CHART_PATH: "./helm-chart"
   HOSTS_FILE: "hosts.yaml"
-  PLAYBOOK_FILE: "ansible/playbooks/node_exporter.yml"
+  PLAYBOOK_FILE: "ansible/playbooks/node_exporter_playbook.yml"
   DEPLOYMENT_MODE: ${{ inputs.deployment_mode }}
 
 jobs:
