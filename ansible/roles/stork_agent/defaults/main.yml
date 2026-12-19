@@ -1,7 +1,0 @@
----
-stork_server_url: http://10.206.213.235:8080
-stork_server_token: "{{ lookup('env', 'STORK_SERVER_TOKEN') }}"
-stork_agent_host: "{{ ansible_host | default(inventory_hostname) }}"
-stork_agent_port: 8080
-# Extra groups for the stork-agent user (e.g. _kea for Kea, bind for BIND).
-stork_agent_groups: []

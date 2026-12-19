@@ -1,0 +1,104 @@
+name: Deploy grafana-node-exporter-ubuntu
+
+on:
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - 'helm-chart/**'
+  #     - 'ansible/**'
+  #     - 'hosts.yaml'
+  #     - '.gitea/workflows/deploy.yaml'
+  workflow_dispatch:
+
+env:
+  PLAYBOOK_FILE: "playbooks/node_exporter_playbook.yml"
+
+jobs:
+  # ----------------------------------------------------------------
+  # Job 0: yaml, helm and action linting
+  # ----------------------------------------------------------------
+  yaml-linting:
+    uses: admin/reusable-linting/.gitea/workflows/lint.yaml@main
+
+  ansible-linting:
+    needs: yaml-linting
+    uses: admin/reusable-linting/.gitea/workflows/ansible_lint.yaml@main
+    with:
+      WORKING_DIR: "ansible"
+      ANSIBLE_FILE: "ansible/playbooks/node_exporter_playbook.yml"
+  # ----------------------------------------------------------------
+  # Job 1:Install node exporter to the ubuntu clients
+  # ----------------------------------------------------------------
+  install-node-exporter:
+    needs: ansible-linting
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # - name: Install ansible
+      #   run: |
+      #     apt-get update -qq && apt-get install -y ansible openssh-client
+
+      - name: login to OpenBao - fetch kubeconfig - ansible SSH - SNMP credentials - creat namespace existingSecretName secrets
+
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+          VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
+
+        run: |
+          set -euo pipefail
+
+          : "${VAULT_ADDR:?VAULT_ADDR is required}"
+          : "${VAULT_ROLE_ID:?VAULT_ROLE_ID is required}"
+          : "${VAULT_SECRET_ID:?VAULT_SECRET_ID is required}"
+
+          # Login to OpenBao and fetch token
+          VAULT_TOKEN=$(curl -fsSk -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
+            -H "Content-Type: application/json" \
+            -d "{\"role_id\":\"${VAULT_ROLE_ID}\",\"secret_id\":\"${VAULT_SECRET_ID}\"}" \
+            | jq -er '.auth.client_token')
+
+          echo "::add-mask::$VAULT_TOKEN"
+
+          # fetch kubeconfig
+          mkdir -p ~/.kube
+          curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/homelab/data/microk8s" \
+            | jq -r '.data.data.kubeconfig' > ~/.kube/config
+          chmod 600 ~/.kube/config
+          [ -s ~/.kube/config ] || { echo "empty kubeconfig"; exit 1; }
+
+          # Fetch Ansible SSH private key
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/homelab/data/ansible" \
+            | jq -er '.data.data.ssh_private_key' > ~/.ssh/ansible_key
+
+          chmod 600 ~/.ssh/ansible_key
+
+          [ -s ~/.ssh/ansible_key ] || {
+            echo "ERROR: empty ssh_private_key"
+            exit 1
+          }
+
+          echo "Ansible SSH private key fetched successfully"
+
+      - name: Configure Ubuntu hosts with Ansible
+        run: |
+          export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/ansible_key"
+
+          cd ansible
+          ansible-playbook "$PLAYBOOK_FILE"  # <---- ansible uses ansible and SNMP credentials fetched from above
+
+      - name: Cleanup kubeconfig
+        if: always()
+        run: |
+          rm -f ~/.kube/config
+          rm -f ~/.ssh/ansible_key
+
