@@ -52,7 +52,7 @@ jobs:
     uses: admin/reusable-linting/.gitea/workflows/ansible_lint.yaml@main
     with:
       WORKING_DIR: "ansible"
-      ANSIBLE_FILE: "ansible/playbooks/node_exporter_playbook.yml"
+      ANSIBLE_FILE: "playbooks/node_exporter_playbook.yml"
   # ----------------------------------------------------------------
   # Job 1:Install node exporter to the ubuntu clients
   # ----------------------------------------------------------------
@@ -122,7 +122,7 @@ jobs:
           export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/ansible_key"
 
           cd ansible
-          ansible-playbook "$PLAYBOOK_FILE"  # <---- ansible uses ansible and SNMP credentials fetched from above
+          ansible-playbook "$PLAYBOOK_FILE"  # <---- ansible uses ansible from above
 
       - name: Cleanup kubeconfig
         if: always()
