@@ -106,11 +106,11 @@ jobs:
 
           curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/ansible" \
-            | jq -er '.data.data.ssh_private_key' > ~/.ssh/ansible_key
+            | jq -er '.data.data.ssh_private_key' > ~/.ssh/id_ed25519
 
-          chmod 600 ~/.ssh/ansible_key
+          chmod 600 ~/.ssh/id_ed25519
 
-          [ -s ~/.ssh/ansible_key ] || {
+          [ -s ~/.ssh/id_ed25519 ] || {
             echo "ERROR: empty ssh_private_key"
             exit 1
           }
@@ -120,7 +120,6 @@ jobs:
       - name: Configure Ubuntu hosts with Ansible
         working-directory: "ansible"
         run: |
-          export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/ansible_key"
 
           ansible-playbook "$PLAYBOOK_FILE"  # <---- ansible uses ansible from above
 
@@ -128,7 +127,7 @@ jobs:
         if: always()
         run: |
           rm -f ~/.kube/config
-          rm -f ~/.ssh/ansible_key
+          rm -f ~/.ssh/id_ed25519
   deploy-helm:
     name: deploy helm
 
