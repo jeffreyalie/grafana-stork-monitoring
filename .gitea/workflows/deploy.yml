@@ -48,6 +48,7 @@ jobs:
       HELM_CHART_PATH: "./helm-chart"
 
   ansible-linting:
+    if: ${{ inputs.deployment_mode == 'both' || inputs.deployment_mode == 'only_client' }}
     needs: yaml-linting
     uses: admin/reusable-linting/.gitea/workflows/ansible_lint.yaml@main
     with:
