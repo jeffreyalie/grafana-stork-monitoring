@@ -14,6 +14,7 @@
         name: "{{ item.name }}"
         groups: node_targets
         ansible_host: "{{ item.address }}"
+        ansible_user: ansible
         node_gpu: "{{ item.gpu | default(false) }}"
         node_exporter_port: "{{ nodeExporterPort | default(9100) }}"
         node_allowed_source: "{{ scrapeSource }}"
