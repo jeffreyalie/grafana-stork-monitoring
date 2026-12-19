@@ -118,10 +118,10 @@ jobs:
           echo "Ansible SSH private key fetched successfully"
 
       - name: Configure Ubuntu hosts with Ansible
+        WORKING_DIR: "ansible"
         run: |
           export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/ansible_key"
 
-          cd ansible
           ansible-playbook "$PLAYBOOK_FILE"  # <---- ansible uses ansible from above
 
       - name: Cleanup kubeconfig
