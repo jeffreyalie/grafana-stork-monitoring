@@ -1,6 +1,6 @@
 {
   "uid": "ubuntu-stork-nodes",
-  "title": "Ubuntu hosts (node_exporter)",
+  "title": "grafana-stork-monitoring",
   "tags": [
     "node_exporter",
     "stork servers",
