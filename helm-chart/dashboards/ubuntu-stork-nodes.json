@@ -3,6 +3,7 @@
   "title": "Ubuntu hosts (node_exporter)",
   "tags": [
     "node_exporter",
+    "stork servers",
     "ubuntu"
   ],
   "schemaVersion": 39,

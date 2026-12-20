@@ -1,4 +1,4 @@
-name: Remove grafana-node-exporter-ubuntu
+name: Remove grafana-stork-monitoring
 
 on:
   workflow_dispatch:

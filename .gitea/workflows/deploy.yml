@@ -1,4 +1,4 @@
-name: Deploy grafana-node-exporter-ubuntu
+name: Deploy grafana-stork-monitoring
 
 on:
   # push:
