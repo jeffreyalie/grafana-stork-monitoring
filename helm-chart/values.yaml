@@ -1,4 +1,3 @@
-
 ---
 # Targets are supplied by hosts.yaml during Helm deployment.
 targets: []
