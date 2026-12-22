@@ -754,7 +754,7 @@
             "uid": "prometheus"
           },
           "expr": "100 * sum by (host) (kea_dhcp4_pool_addresses_assigned_total{job=\"kea-stork\",host=~\"$host\"}) / sum by (host) (kea_dhcp4_pool_addresses_total{job=\"kea-stork\",host=~\"$host\"})",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -815,7 +815,7 @@
             "uid": "prometheus"
           },
           "expr": "sum by (host) (kea_dhcp4_addresses_assigned_total{job=\"kea-stork\",host=~\"$host\"})",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -885,7 +885,7 @@
             "uid": "prometheus"
           },
           "expr": "up{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -941,7 +941,7 @@
             "uid": "prometheus"
           },
           "expr": "kea_dhcp4_addresses_declined_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -997,7 +997,7 @@
             "uid": "prometheus"
           },
           "expr": "kea_dhcp4_addresses_reclaimed_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -1053,7 +1053,7 @@
             "uid": "prometheus"
           },
           "expr": "kea_dhcp4_global4_allocation_fail_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -1109,7 +1109,7 @@
             "uid": "prometheus"
           },
           "expr": "storkagent_monitor_monitored_kea_daemons_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -1379,7 +1379,7 @@
             "uid": "prometheus"
           },
           "expr": "bind_current_time_seconds{job=\"bind-stork\",host=~\"$host\"} - bind_boot_time_seconds{job=\"bind-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -1449,7 +1449,7 @@
             "uid": "prometheus"
           },
           "expr": "up{job=\"bind-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -1519,7 +1519,7 @@
             "uid": "prometheus"
           },
           "expr": "bind_up{job=\"bind-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
@@ -1625,7 +1625,7 @@
             "uid": "prometheus"
           },
           "expr": "bind_zone_transfer_failure_total{job=\"bind-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
+          "legendFormat": "{{`{{host}}`}}",
           "instant": true,
           "range": false
         }
