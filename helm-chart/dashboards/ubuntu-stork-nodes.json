@@ -1164,7 +1164,7 @@
             "uid": "prometheus"
           },
           "expr": "kea_dhcp4_packets_received_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}} — {{operation}}",
+          "legendFormat": "{{'{{host}}'}} — {{'{{operation}}'}}",
           "instant": false,
           "range": true
         }
@@ -1214,7 +1214,7 @@
             "uid": "prometheus"
           },
           "expr": "kea_dhcp4_packets_sent_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{host}} — {{operation}}",
+          "legendFormat": "{{'{{host}}'}} — {{'{{operation}}'}}",
           "instant": false,
           "range": true
         }
@@ -1278,7 +1278,7 @@
             "uid": "prometheus"
           },
           "expr": "sum by (host, type) (rate(bind_incoming_queries_total{job=\"bind-stork\",host=~\"$host\"}[5m]))",
-          "legendFormat": "{{host}} — {{type}}",
+          "legendFormat": "{{'{{host}}'}} — {{'{{type}}'}}",
           "instant": false,
           "range": true
         }
@@ -1328,7 +1328,7 @@
             "uid": "prometheus"
           },
           "expr": "sum by (host, result) (rate(bind_responses_total{job=\"bind-stork\",host=~\"$host\"}[5m]))",
-          "legendFormat": "{{host}} — {{result}}",
+          "legendFormat": "{{'{{host}}'}} — {{'{{result}}'}}",
           "instant": false,
           "range": true
         }
@@ -1574,7 +1574,7 @@
             "uid": "prometheus"
           },
           "expr": "sum by (host, error) (rate(bind_resolver_response_errors_total{job=\"bind-stork\",host=~\"$host\"}[5m]))",
-          "legendFormat": "{{host}} — {{error}}",
+          "legendFormat": "{{'{{host}}'}} — {{'{{error}}'}}",
           "instant": false,
           "range": true
         }
