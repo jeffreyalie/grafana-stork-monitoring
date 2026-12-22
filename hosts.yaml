@@ -15,8 +15,8 @@ targets:
   - name: dns01
     address: 10.206.213.250
     gpu: false
-    role: dns
+    role: bind
   - name: dns02
     address: 10.206.213.251
     gpu: false
-    role: dns
+    role: bind
