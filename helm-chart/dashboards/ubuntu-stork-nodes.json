@@ -1164,7 +1164,7 @@
             "uid": "prometheus"
           },
           "expr": "kea_dhcp4_packets_received_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{'{{host}} — {{operation}}'}}",
+          "legendFormat": "{{`{{host}} — {{operation}}`}}",
           "instant": false,
           "range": true
         }
@@ -1214,7 +1214,7 @@
             "uid": "prometheus"
           },
           "expr": "kea_dhcp4_packets_sent_total{job=\"kea-stork\",host=~\"$host\"}",
-          "legendFormat": "{{'{{host}} — {{operation}}'}}",
+          "legendFormat": "{{`{{host}} — {{operation}}`}}",
           "instant": false,
           "range": true
         }
