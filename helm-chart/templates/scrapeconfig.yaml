@@ -1,10 +1,15 @@
 {{- if not .Values.targets }}
-{{- fail "values.targets is empty: deploy with  -f hosts.yaml  (see hosts.yaml in the repo root)" }}
+{{- fail "values.targets is empty: deploy with -f hosts.yaml (see hosts.yaml in the repo root)" }}
 {{- end }}
+
+{{/*
+Node Exporter - all hosts.
+Preserve the existing release-based job name for dashboard compatibility.
+*/}}
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
 metadata:
-  name: {{ .Release.Name }}
+  name: {{ .Release.Name }}-node-exporter
   namespace: {{ .Release.Namespace }}
   labels:
     release: {{ .Values.prometheusRelease }}
@@ -15,7 +20,60 @@ spec:
   scrapeTimeout: {{ .Values.scrape.timeout }}
   staticConfigs:
     {{- range .Values.targets }}
-    - targets: [{{ printf "%s:%v" .address $.Values.nodeExporterPort | quote }}]
+    - targets:
+        - {{ printf "%s:%v" .address $.Values.nodeExporterPort | quote }}
       labels:
         host: {{ .name | quote }}
+    {{- end }}
+
+---
+{{/*
+Kea Stork Agent - DHCP servers only.
+*/}}
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: {{ .Release.Name }}-kea-stork
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: {{ .Values.prometheusRelease }}
+spec:
+  jobName: kea-stork
+  metricsPath: /metrics
+  scrapeInterval: {{ .Values.scrape.interval }}
+  scrapeTimeout: {{ .Values.scrape.timeout }}
+  staticConfigs:
+    {{- range .Values.targets }}
+    {{- if eq .role "kea" }}
+    - targets:
+        - {{ printf "%s:%v" .address $.Values.keaMetricsPort | quote }}
+      labels:
+        host: {{ .name | quote }}
+    {{- end }}
+    {{- end }}
+
+---
+{{/*
+BIND Stork Agent - DNS servers only.
+*/}}
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: {{ .Release.Name }}-bind-stork
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: {{ .Values.prometheusRelease }}
+spec:
+  jobName: bind-stork
+  metricsPath: /metrics
+  scrapeInterval: {{ .Values.scrape.interval }}
+  scrapeTimeout: {{ .Values.scrape.timeout }}
+  staticConfigs:
+    {{- range .Values.targets }}
+    {{- if eq .role "bind" }}
+    - targets:
+        - {{ printf "%s:%v" .address $.Values.bindMetricsPort | quote }}
+      labels:
+        host: {{ .name | quote }}
+    {{- end }}
     {{- end }}
