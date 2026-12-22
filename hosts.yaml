@@ -7,6 +7,12 @@ targets:
   - name: kea01          # becomes the `host` label in Prometheus/Grafana
     address: 10.206.213.230     # IP Prometheus scrapes
     gpu: false               # true = install the NVIDIA nvidia-smi textfile timer
+  - name: kea02
+    address: 10.206.213.231
+    gpu: false
   - name: dns01
     address: 10.206.213.250
+    gpu: false
+  - name: dns02
+    address: 10.206.213.251
     gpu: false
