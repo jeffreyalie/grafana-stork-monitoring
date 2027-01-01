@@ -9,6 +9,10 @@ This infrastructure-as-code solution provisions and monitors Ubuntu hosts that r
 - Scrape metrics from node_exporter, Kea Stork agents, and BIND Stork agents using Prometheus
 - Provides comprehensive dashboards and alerting rules in Grafana
 
+![Grafana-stork-01](images/grafana-stork01.png)
+![Grafana-stork-02](images/grafana-stork02.png)
+![Grafana-stork-02](images/grafana-stork03.png)
+
 ## Folder Architecture
 
 ```
